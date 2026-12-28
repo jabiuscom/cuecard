@@ -16,6 +16,7 @@
 <key>LSMinimumSystemVersion</key><string>26.0</string>
 <key>LSApplicationCategoryType</key><string>public.app-category.video</string>
 <key>NSHighResolutionCapable</key><true/>
+<key>NSMicrophoneUsageDescription</key><string>CueCard listens for the words of your script to move to the next cue. The sound is processed on this Mac and is never saved or sent.</string>
 <key>LSUIElement</key><true/>
 <key>LSMultipleInstancesProhibited</key><true/>
 <key>NSHumanReadableCopyright</key><string></string>

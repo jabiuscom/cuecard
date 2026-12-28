@@ -4,6 +4,13 @@ import CueCore
 // 앱의 모든 동작이 여기를 거친다. 단축키, 창 안 단추, --send 가 같은 함수를 부른다.
 // (계약: 아래 이름과 타입은 화면 쪽 코드가 그대로 쓴다.)
 
+/// 음성 넘김의 상태.
+enum VoiceState: Equatable {
+    case off, starting
+    /// 듣는 중. waiting 이면 큐를 다 읽었고 다음 큐의 첫마디를 기다린다.
+    case on(waiting: Bool)
+}
+
 /// 카드 위에 덮어 보이는 화면. 따로 창을 띄우지 않는다(띄우면 녹화에 찍힌다).
 enum Overlay: Equatable { case none, scripts, sections, settings }
 
@@ -40,6 +47,8 @@ final class AppState: ObservableObject {
 
     // MARK: 진행
     @Published private(set) var autoOn = false
+    /// 말을 듣고 넘기기.
+    @Published private(set) var voice: VoiceState = .off
     /// 첫 '다음'에서 시계가 돈다.
     @Published private(set) var startedAt: Date?
     /// 끝 카드에서 멈춘 시간.
@@ -140,6 +149,7 @@ final class AppState: ObservableObject {
         case .next, .prev, .nextSection, .prevSection: step(c)
         case .restart: restart()
         case .auto: toggleAuto()
+        case .voice: toggleVoice()
         case .hide: setVisible(!visible)
         case .show: showAndUnlock()
         case .lock: setLocked(!locked)
@@ -216,9 +226,11 @@ final class AppState: ObservableObject {
         if isAtEnd {
             finishedElapsed = startedAt.map { Date().timeIntervalSince($0) } ?? 0
             setAuto(false)
+            stopVoice()
         } else {
             if finishedElapsed != nil { finishedElapsed = nil }       // 끝 카드에서 돌아오면 시계가 이어서 돈다
             scheduleAuto()
+            voiceCueChanged()
         }
     }
 
@@ -227,6 +239,7 @@ final class AppState: ObservableObject {
         startedAt = nil
         finishedElapsed = nil
         setAuto(false)
+        voiceCueChanged()                                            // 다시 찍을 때 음성 넘김을 또 켜지 않아도 되게 계속 듣는다
     }
 
     // MARK: 자동 넘김
@@ -235,6 +248,7 @@ final class AppState: ObservableObject {
         if autoOn { setAuto(false); return }
         guard hasScript else { say(tr("대본이 없습니다. '대본'을 눌러 여세요.")); return }
         guard !isAtEnd else { return }
+        stopVoice()
         if startedAt == nil { startedAt = Date() }
         setAuto(true)
     }
@@ -257,6 +271,107 @@ final class AppState: ObservableObject {
         autoTimer = nil
         guard autoOn else { return }
         step(.next)
+    }
+
+    // MARK: 음성 넘김
+
+    private var listener: VoiceListener?
+    private var follower = VoiceFollower()
+    /// 쉼이 끝나기를 기다리는 시간.
+    private var voiceTimer: Timer?
+
+    private func toggleVoice() {
+        if voice != .off { stopVoice(); return }
+        guard hasScript else { say(tr("대본이 없습니다. '대본'을 눌러 여세요.")); return }
+        guard !isAtEnd else { return }
+        setAuto(false)                                               // 둘이 함께 넘기면 두 칸씩 간다
+        startListening(announce: true)
+    }
+
+    private func startListening(announce: Bool) {
+        listener?.stop()
+        voice = .starting
+        follower.clearHeard()
+        voiceCueChanged()
+        // 멈춘 듣기가 뒤늦게 보낸 것이 섞이지 않게, 듣기마다 새로 만든다.
+        let listener = VoiceListener { event in AppState.shared.voiceEvent(event, announce: announce) }
+        self.listener = listener
+        listener.start(script: script)
+    }
+
+    private func stopVoice() {
+        voiceTimer?.invalidate(); voiceTimer = nil
+        listener?.stop(); listener = nil
+        if voice != .off { voice = .off }
+    }
+
+    /// 자리가 바뀌었거나 대본이 바뀌었다. 이제부터 듣는 말은 이 큐의 것이다.
+    private func voiceCueChanged() {
+        voiceTimer?.invalidate(); voiceTimer = nil
+        guard voice != .off else { return }
+        follower.begin(index, in: script)
+        // 쉼만 있는 큐는 들을 말이 없다. 그만큼 쉬고 넘긴다.
+        if follower.finished { finishVoiceCue() }
+        showVoiceState()
+    }
+
+    private func voiceEvent(_ event: VoiceListener.Event, announce: Bool) {
+        guard voice != .off else { return }
+        switch event {
+        case .downloading: say(tr("음성 인식 파일을 받는 중입니다. 이 언어를 처음 쓸 때 한 번만 받습니다."))
+        case .ready(let name):
+            voice = .on(waiting: false)
+            voiceCueChanged()
+            if announce { say(tr("마이크 '%1' 로 듣습니다. 소리는 이 맥 밖으로 나가지 않습니다.", name)) }
+        case .settled(let text):
+            follower.settle(text)
+            voiceMove(follower.hear(""))
+        case .draft(let text):
+            voiceMove(follower.hear(text))
+        case .quiet(let seconds):
+            voiceMove(follower.quiet(for: seconds))
+        case .interrupted:
+            listener?.stop(); listener = nil
+            voice = .starting
+            voiceTimer?.invalidate()
+            voiceTimer = Timer.after(0.5) {                          // 새 마이크로 이어서 듣는다
+                AppState.shared.voiceTimer = nil
+                if AppState.shared.voice != .off { AppState.shared.startListening(announce: true) }
+            }
+        case .failed(let text):
+            stopVoice()
+            say(text)
+        }
+    }
+
+    private func voiceMove(_ move: VoiceFollower.Move?) {
+        guard let move, case .on = voice else { return }
+        DebugLog.write("voice \(move) at index=\(index) t=\(String(format: "%.2f", Date().timeIntervalSince1970))")
+        if startedAt == nil { startedAt = Date() }
+        switch move {
+        case .finished: finishVoiceCue()
+        case .jump(let target): self.move(to: target)
+        }
+        showVoiceState()
+    }
+
+    /// 읽을 말을 다 읽었다. 지시가 있으면 하던 일을 마칠 때까지 두고, 다음 큐의 첫마디가 들리면 넘긴다.
+    private func finishVoiceCue() {
+        guard case .on = voice, let cue = currentCue, !cue.waitsForPresenter else { return }
+        let pause = cue.pauseSeconds
+        // 읽을 말도 지시도 쉼도 없는 큐(연기 메모뿐)는 진행자를 기다린다.
+        guard cue.hasSpoken || pause > 0 else { return }
+        if pause <= 0 { step(.next); return }
+        voiceTimer = Timer.after(pause) {
+            AppState.shared.voiceTimer = nil
+            if AppState.shared.voice != .off { AppState.shared.step(.next) }
+        }
+    }
+
+    private func showVoiceState() {
+        guard case .on = voice else { return }
+        let new = VoiceState.on(waiting: follower.finished && voiceTimer == nil)
+        if voice != new { voice = new }
     }
 
     // MARK: 보이기, 잠금
@@ -348,6 +463,7 @@ final class AppState: ObservableObject {
         startedAt = nil
         finishedElapsed = nil
         setAuto(false)
+        stopVoice()
         if overlay != .none { overlay = .none }
         if remember, live { Prefs.set(url.path, .scriptPath) }
         watch(url)
@@ -408,13 +524,17 @@ final class AppState: ObservableObject {
         if index != target { index = target }
         if new.cues.isEmpty {
             setAuto(false)
+            stopVoice()
             if finishedElapsed != nil { finishedElapsed = nil }
         } else if isAtEnd {
             if !wasAtEnd { finishedElapsed = startedAt.map { Date().timeIntervalSince($0) } ?? 0 }
             setAuto(false)
+            stopVoice()
         } else {
             if finishedElapsed != nil { finishedElapsed = nil }
             scheduleAuto()
+            // 읽던 큐가 그대로면 지금까지 들은 말을 잊지 않는다.
+            if old.cues.indices.contains(target), old.cues[target] == new.cues[target], old.cues.count == new.cues.count, old.cues.dropFirst(target + 1).first == new.cues.dropFirst(target + 1).first {} else { voiceCueChanged() }
         }
         // 고치면서 새로 생긴 알림만 말한다. 이미 아는 알림은 '대본' 화면에 늘 적혀 있다.
         say(Self.warningText(new.warnings.filter { !old.warnings.contains($0) }) ?? tr("대본을 다시 읽었습니다"))
@@ -479,6 +599,7 @@ final class AppState: ObservableObject {
     /// 앱을 끌 때.
     func shutdown() {
         watcher?.stop(); watcher = nil
+        stopVoice()
         autoTimer?.invalidate(); autoTimer = nil
         messageTimer?.invalidate(); messageTimer = nil
         cancelPendingHide()
@@ -514,7 +635,7 @@ final class AppState: ObservableObject {
         }
         var parts = [
             "index=\(index)", "count=\(script.cues.count)", "locked=\(locked ? 1 : 0)", "visible=\(visible ? 1 : 0)",
-            "auto=\(autoOn ? 1 : 0)", "shield=\(shieldText)", "check=\(checkText)", "missing=\(fileMissing ? 1 : 0)",
+            "auto=\(autoOn ? 1 : 0)", "voice=\(voice == .off ? 0 : 1)", "shield=\(shieldText)", "check=\(checkText)", "missing=\(fileMissing ? 1 : 0)",
             "stamp=\(stampCurrent ? 1 : 0)", "font=\(Int(fontSize))", "hotfail=\(hotkeyFailures.count)", "msg=\(message == nil ? 0 : 1)",
         ]
         if let card { parts.append(card.debugSuffix) }
@@ -524,7 +645,8 @@ final class AppState: ObservableObject {
     // MARK: 미리보기 (화면을 그림 파일로 찍어 볼 때만 쓴다. 창은 띄우지 않는다)
     func preview(script: Script, index: Int = 0, overlay: Overlay = .none, locked: Bool = false, autoOn: Bool = false,
                  shield: ShieldState = .ok, stampCurrent: Bool = true, checkMode: CheckMode = .off, message: String? = nil,
-                 hotkeyFailures: [HotkeyFailure] = [], started: Date? = nil, finishedElapsed: TimeInterval? = nil, fileMissing: Bool = false, checkFailed: Bool = false) {
+                 hotkeyFailures: [HotkeyFailure] = [], started: Date? = nil, finishedElapsed: TimeInterval? = nil, fileMissing: Bool = false, checkFailed: Bool = false, voice: VoiceState = .off) {
+        self.voice = voice
         self.checkFailed = checkFailed
         self.script = script; self.index = index; self.overlay = overlay; self.locked = locked; self.autoOn = autoOn
         self.shield = shield; self.stampCurrent = stampCurrent; self.checkMode = checkMode; self.message = message

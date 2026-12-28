@@ -9,7 +9,7 @@ import CueCore
 ///             [--locked] [--auto] [--check human|tool] [--breach] [--unverified] [--no-stamp]
 ///             [--message 글] [--hotkey-fail] [--font N] [--end]
 ///             [--empty] [--upcoming N] [--opacity 60...100] [--elapsed 초] [--max-height H]
-///             [--missing] [--demo-files] [--backdrop RRGGBB] [--bare] [--system light|dark] [--lang ko|en|ja|zh]
+///             [--missing] [--demo-files] [--backdrop RRGGBB] [--bare] [--system light|dark] [--lang ko|en|ja|zh] [--voice] [--voice-wait]
 ///
 /// 보통은 밝은 바탕 위에 여백을 두고 찍는다(반투명한 카드가 밝은 창 위에 떴을 때의 모습).
 /// --bare 는 여백과 바탕 없이 카드만 찍는다. --system 은 macOS 가 밝은/어두운 모드일 때를 흉내 낸다(카드는 언제나 어두워야 한다).
@@ -72,7 +72,8 @@ enum Snapshot {
                       hotkeyFailures: flag("--hotkey-fail") ? [HotkeyFailure(name: "다음", keys: "⌃⌥⌘↓"), HotkeyFailure(name: "방송 잠금", keys: "⌃⌥⌘C")] : [],
                       started: end || elapsed <= 0 ? nil : Date().addingTimeInterval(-elapsed),
                       finishedElapsed: end ? (elapsed > 0 ? elapsed : 221) : nil, fileMissing: flag("--missing"),
-                      checkFailed: flag("--check-failed"))
+                      checkFailed: flag("--check-failed"),
+                      voice: flag("--voice") ? .on(waiting: flag("--voice-wait")) : .off)
 
         _ = NSApplication.shared
         let maxHeight = Double(value("--max-height") ?? "").map { CGFloat($0) }

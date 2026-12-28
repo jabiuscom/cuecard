@@ -30,6 +30,7 @@ enum Hotkeys {
         HotkeyRow(command: .nextSection, name: "다음 섹션", keys: "⌃⌥⌘→", deckKeys: "⌃⌥⌘="),
         HotkeyRow(command: .prevSection, name: "이전 섹션", keys: "⌃⌥⌘←", deckKeys: "⌃⌥⌘-"),
         HotkeyRow(command: .auto, name: "자동 넘김", keys: "⌃⌥⌘Space", deckKeys: "⌃⌥⌘P"),
+        HotkeyRow(command: .voice, name: "음성 넘김", keys: "⌃⌥⌘V", deckKeys: "⌃⌥⌘V"),
         HotkeyRow(command: .hide, name: "카드 감추기/보이기", keys: "⌃⌥⌘H", deckKeys: "⌃⌥⌘H"),
         HotkeyRow(command: .restart, name: "처음으로", keys: "⌃⌥⌘0", deckKeys: "⌃⌥⌘0"),
         HotkeyRow(command: .lock, name: "방송 잠금", keys: "⌃⌥⌘C", deckKeys: "⌃⌥⌘C"),
@@ -41,7 +42,7 @@ enum Hotkeys {
     private static let prefix = "⌃⌥⌘"
     /// 표에 적힌 키 이름 → 키 번호.
     private static let keyCodes: [String: UInt32] = [
-        "↓": 125, "↑": 126, "→": 124, "←": 123, "Space": 49, "]": 30, "[": 33, "=": 24, "-": 27, "P": 35, "H": 4, "0": 29, "C": 8,
+        "↓": 125, "↑": 126, "→": 124, "←": 123, "Space": 49, "]": 30, "[": 33, "=": 24, "-": 27, "P": 35, "H": 4, "0": 29, "C": 8, "V": 9,
     ]
     private static let signature: OSType = 0x43554543           // 'CUEC'
     @MainActor private static var refs: [EventHotKeyRef] = []

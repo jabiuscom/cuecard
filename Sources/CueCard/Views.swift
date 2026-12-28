@@ -322,6 +322,13 @@ private struct StatusStrip: View {
             Text(waiting ? tr("자동 · 눌러야 넘어감") : tr("자동")).fontWeight(.semibold)
                 .foregroundStyle(waiting ? Theme.warn : Theme.accent).fixedSize()
         }
+        switch s.voice {
+        case .off: EmptyView()
+        case .starting: Text(tr("음성 · 준비 중")).fontWeight(.semibold).foregroundStyle(Theme.warn).fixedSize()
+        case .on(let waiting):
+            Text(waiting ? tr("음성 · 다음 말을 하면 넘어감") : tr("음성 · 듣는 중")).fontWeight(.semibold)
+                .foregroundStyle(waiting ? Theme.warn : Theme.accent).fixedSize()
+        }
         if !s.scriptBlanked, let title = s.sectionTitle {
             Text(title).lineLimit(1).truncationMode(.tail).foregroundStyle(Theme.text2).frame(maxWidth: titleWidth, alignment: .leading)
         }
@@ -408,6 +415,7 @@ private struct ControlRow: View {
             Button(tr("다음 ▶")) { s.perform(.next) }.chip(primary: true)
             Button(tr("처음")) { s.perform(.restart) }.chip()
             Button(tr("자동")) { s.perform(.auto) }.chip(active: s.autoOn)
+            Button(tr("음성")) { s.perform(.voice) }.chip(active: s.voice != .off)
             Button(tr("가−")) { s.perform(.smaller) }.chip().accessibilityLabel(tr("글자 작게"))
             Button(tr("가+")) { s.perform(.bigger) }.chip().accessibilityLabel(tr("글자 크게"))
             Button(tr("설정")) { toggle(.settings) }.chip(active: s.overlay == .settings)

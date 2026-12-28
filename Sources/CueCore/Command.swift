@@ -10,6 +10,8 @@ public enum Command: String, CaseIterable, Sendable {
     case restart
     /// 자동 넘김 켜기/끄기.
     case auto
+    /// 말을 듣고 넘기기 켜기/끄기.
+    case voice
     /// 숨기기/보이기.
     case hide
     /// 보이기 + 잠금 풀기. 창을 잃어버렸을 때 되찾는 길.

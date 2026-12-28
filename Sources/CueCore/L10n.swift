@@ -77,6 +77,7 @@ public enum L10n {
         "다음 ▶": t("Next ▶", "次へ ▶", "下一段 ▶"),
         "처음": t("Start", "最初", "开头"),
         "자동": t("Auto", "自動", "自动"),
+        "음성": t("Voice", "音声", "语音"),
         "가−": t("A−", "あ−", "字−"),
         "가+": t("A+", "あ+", "字+"),
         "글자 작게": t("Smaller text", "文字を小さく", "缩小文字"),
@@ -102,6 +103,10 @@ public enum L10n {
         "단축키 등록 실패: %1": t("Hotkeys not registered: %1", "登録できなかったショートカット: %1", "快捷键注册失败：%1"),
         "잠금 %1": t("Locked %1", "ロック中 %1", "已锁定 %1"),
         "자동 · 눌러야 넘어감": t("Auto · press Next to go on", "自動 · 押すと進みます", "自动 · 需按键继续"),
+
+        "음성 · 준비 중": t("Voice · starting", "音声 · 準備中", "语音 · 准备中"),
+        "음성 · 듣는 중": t("Voice · listening", "音声 · 聞き取り中", "语音 · 聆听中"),
+        "음성 · 다음 말을 하면 넘어감": t("Voice · say the next cue to go on", "音声 · 次の言葉で進みます", "语音 · 说下一段即可继续"),
 
         // 시간
         "약 %1초": t("~%1s", "約%1秒", "约%1秒"),
@@ -135,6 +140,7 @@ public enum L10n {
         "다음 섹션": t("Next section", "次のセクション", "下一章节"),
         "이전 섹션": t("Previous section", "前のセクション", "上一章节"),
         "자동 넘김": t("Auto-advance", "自動送り", "自动翻段"),
+        "음성 넘김": t("Voice-advance", "音声送り", "语音翻段"),
         "카드 감추기/보이기": t("Hide/show the card", "カードを隠す/表示", "隐藏/显示卡片"),
         "처음으로": t("Back to the start", "最初に戻る", "回到开头"),
         "방송 잠금": t("Lock", "ロック", "锁定"),
@@ -188,6 +194,12 @@ public enum L10n {
         "바뀐 파일의 글자를 읽지 못해 보던 대본을 그대로 씁니다": t("Could not read the changed file, so the current script stays", "変更後のファイルを読めないため、今の台本をそのまま使います", "无法读取更改后的文件，继续使用当前脚本"),
         "대본을 다시 읽었습니다": t("Script reloaded", "台本を読み直しました", "已重新读取脚本"),
         "%1 (알림 %2개, '대본'에서 볼 수 있습니다)": t("%1 (%2 notices, see Scripts)", "%1（お知らせ %2 件、「台本」で確認できます）", "%1（共 %2 条提醒，可在“脚本”中查看）"),
+        "마이크 '%1' 로 듣습니다. 소리는 이 맥 밖으로 나가지 않습니다.": t("Listening with ‘%1’. The sound never leaves this Mac.", "マイク「%1」で聞き取ります。音声がこの Mac の外に出ることはありません。", "正在用麦克风“%1”聆听。声音不会离开这台 Mac。"),
+        "음성 인식 파일을 받는 중입니다. 이 언어를 처음 쓸 때 한 번만 받습니다.": t("Downloading the speech file. This happens once per language.", "音声認識ファイルをダウンロード中です。この言語を初めて使うときだけ行います。", "正在下载语音识别文件。每种语言只需下载一次。"),
+        "마이크가 없습니다.": t("There is no microphone.", "マイクがありません。", "没有麦克风。"),
+        "마이크를 쓸 수 없습니다. 시스템 설정 > 개인정보 보호 및 보안 > 마이크에서 큐카드를 켜 주세요.": t("The microphone is blocked. Turn on CueCard in System Settings > Privacy & Security > Microphone.", "マイクを使えません。システム設定 > プライバシーとセキュリティ > マイクで CueCard をオンにしてください。", "无法使用麦克风。请在 系统设置 > 隐私与安全性 > 麦克风 中打开 CueCard。"),
+        "이 대본의 언어로는 음성 넘김을 쓸 수 없습니다.": t("Voice-advance does not support the language of this script.", "この台本の言語では音声送りを使えません。", "语音翻段不支持此脚本的语言。"),
+        "음성 인식을 시작하지 못했습니다: %1": t("Could not start listening: %1", "音声認識を開始できませんでした: %1", "无法开始语音识别：%1"),
         "txt, md 파일만 열 수 있습니다": t("Only .txt and .md files can be opened", "開けるのは .txt と .md だけです", "只能打开 .txt 和 .md 文件"),
         "쓸 수 있는 명령: %1": t("Available commands: %1", "使えるコマンド: %1", "可用命令：%1"),
 

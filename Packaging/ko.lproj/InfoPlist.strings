@@ -1,1 +1,2 @@
 "CFBundleDisplayName" = "큐카드";
+"NSMicrophoneUsageDescription" = "대본을 읽는 말을 듣고 다음 큐로 넘깁니다. 소리는 이 맥 안에서만 처리하고 저장하거나 보내지 않습니다.";

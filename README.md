@@ -7,7 +7,8 @@ A teleprompter card for macOS that only you can see. It floats at the top centre
 - Standalone Mac app. It is not an OBS plugin, and OBS does not need any setup.
 - Scripts are plain text files (`.txt`, `.md`).
 - Global hotkeys work while you use other apps.
-- The app itself asks for no macOS permissions.
+- It can listen to you read and move on by itself. Speech is recognised on your Mac; nothing is saved or sent.
+- The app asks for no macOS permissions, except the microphone if you turn on `Voice`.
 
 The interface comes in English, Korean, Japanese and Simplified Chinese. It follows your macOS language, and you can change it in `Settings` > `Language`. The language switches at once, without a restart.
 
@@ -42,7 +43,8 @@ The card re-reads the file each time you save and keeps your place. In TextEdit,
 | `Sections` | Jump to a section |
 | `◀ Prev` / `Next ▶` | Previous / next cue |
 | `Start` | Back to the start |
-| `Auto` | Auto-advance |
+| `Auto` | Auto-advance at a set speed |
+| `Voice` | Listen and move on when you finish reading |
 | `A−` / `A+` | Smaller / larger text |
 | `Settings` | Text size, opacity, speed, upcoming cues, language |
 | `Check` | Check that the card is hidden from recording |
@@ -111,6 +113,7 @@ Directions are reminders only. They do not switch OBS scenes.
 | Next section | ⌃⌥⌘→ | ⌃⌥⌘= |
 | Previous section | ⌃⌥⌘← | ⌃⌥⌘- |
 | Auto-advance on/off | ⌃⌥⌘Space | ⌃⌥⌘P |
+| Voice-advance on/off | ⌃⌥⌘V | same |
 | Hide/show the card | ⌃⌥⌘H | same |
 | Back to the start | ⌃⌥⌘0 | same |
 | Lock/unlock | ⌃⌥⌘C | same |
@@ -123,7 +126,19 @@ You can also send commands from a terminal:
 build/CueCard.app/Contents/MacOS/CueCard --send next
 ```
 
-Commands: `next`, `prev`, `next-section`, `prev-section`, `restart`, `auto`, `hide`, `show`, `lock`, `bigger`, `smaller`, `reload`, `quit`.
+Commands: `next`, `prev`, `next-section`, `prev-section`, `restart`, `auto`, `voice`, `hide`, `show`, `lock`, `bigger`, `smaller`, `reload`, `quit`.
+
+## Voice-advance
+
+Press `Voice` and read. The card moves on when you finish a cue, usually within a second.
+
+- You do not have to be word-perfect. Asides, small mistakes and starting a sentence over are fine.
+- If you change the ending, just start the next cue. The card catches up after its first few words.
+- A cue with a direction stays until you start reading the next one, so you can finish the action first. The card shows `Voice · say the next cue to go on`.
+- `[Pause 2s]` is waited out. The hotkeys and buttons still work at any time.
+- It uses the default input device in System Settings and shares it with OBS.
+
+**Press it once before you record.** The first time, macOS asks for the microphone, and that dialog can appear in a recording. The first use of a language may also download a speech file from Apple. If you rebuild the app, macOS may ask again.
 
 ## Check before you record
 
@@ -154,22 +169,24 @@ Commands: `next`, `prev`, `next-section`, `prev-section`, `restart`, `auto`, `hi
 - The mouse pointer is still recorded. Lock the card while recording.
 - If the script is open in an editor, that editor window is recorded.
 - Check again after updating macOS or OBS.
-- There is no voice tracking or continuous scrolling.
+- There is no continuous scrolling.
+- Voice-advance follows one language per script. Loud music or other voices can delay it or mislead it.
 
 ## What has been tested
 
-As of 2026-12-28, with macOS 27.3 (26C62), OBS 33.0.3 and CueCard 1.1.0.
+As of 2026-12-28, with macOS 27.3 (26C62), OBS 33.0.3 and CueCard 1.2.0.
 
 Tested:
 
-- In the real OBS preview of a full-display capture, the green strip was visible and the card directly above it was not (on 1.0.1; the hiding code is unchanged in 1.1.0).
-- 204 automated tests pass. They include a check that no interface text is missing a translation.
+- In the real OBS preview of a full-display capture, the green strip was visible and the card directly above it was not (on 1.0.1; the hiding code is unchanged since).
+- 223 automated tests pass. They include a check that no interface text is missing a translation.
 - Every language: the main card, settings, script list and check screen, and switching while the app is open.
 - Hotkeys, `--send`, reload on save, lock and second launch (on 1.0.0; that code is nearly unchanged since).
 - Recording of check results, the long-cue warning on save, hiding and showing the card.
 
 Not tested:
 
+- Voice-advance with a real microphone and a person speaking, together with OBS, or in any language but Korean. It was tested with synthesized Korean speech played into the app, including background noise, a restarted sentence and a changed ending.
 - The Japanese and Chinese texts have not been reviewed by native speakers.
 - A finished recording file; only the preview was looked at. Make a 10-second test recording first.
 - Mouse actions: moving and resizing the card, dropping a file, the file picker.

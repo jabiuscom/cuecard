@@ -36,6 +36,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let text = ProcessInfo.processInfo.environment["CUECARD_TEST_HUMAN"], let seconds = Double(text), seconds > 0 {
             testTimer = Timer.after(seconds) { AppState.shared.startHumanCheck() }
         }
+        // 시험용: CUECARD_TEST_VOICE=1 이면 켜자마자 음성 넘김을 시작한다.
+        if ProcessInfo.processInfo.environment["CUECARD_TEST_VOICE"] == "1" { state.perform(.voice) }
         DebugLog.write("launched pid=\(ProcessInfo.processInfo.processIdentifier) app=\(type(of: NSApplication.shared)) policy=\(NSApp.activationPolicy().rawValue) active=\(NSApp.isActive) hotkeyFailures=\(hotkeys.failures.count)")
         if DebugLog.on {
             _ = Timer.after(0.6) {

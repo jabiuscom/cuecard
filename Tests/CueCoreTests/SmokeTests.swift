@@ -12,7 +12,7 @@ final class SmokeTests: XCTestCase {
     func testCommandNames() {
         // "CueCard --send <이름>" 과 단축키 설명서에 적히는 이름이다.
         XCTAssertEqual(Command.allCases.map(\.rawValue),
-                       ["next", "prev", "next-section", "prev-section", "restart", "auto", "hide", "show", "lock", "bigger", "smaller", "reload", "quit"])
+                       ["next", "prev", "next-section", "prev-section", "restart", "auto", "voice", "hide", "show", "lock", "bigger", "smaller", "reload", "quit"])
         for command in Command.allCases {
             XCTAssertEqual(Command(rawValue: command.rawValue), command)
         }
