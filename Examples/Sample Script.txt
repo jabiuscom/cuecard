@@ -1,0 +1,45 @@
+@title: Getting started with CueCard
+@speed: 280
+@target: 1 min 30 sec
+// This line is a comment, so the card never shows it. A blank line starts the next cue.
+
+# Moving on
+Hello. / Let's practise with CueCard.
+[Hotkey] Press ⌃⌥⌘↓ for the next cue
+
+You made it. / Large text is *what you say out loud*.
+[Hotkey] ⌃⌥⌘↑ goes back one cue
+
+# Directions
+[Screen] Open any app
+A line with a tag is a direction. / Don't read it, *do it*.
+
+A slash is / a place to breathe.
+Stress the words in *cyan*.
+
+[Scene] Screen + face
+(smiling) A cue can have more than one line.
+
+[Sip of water]
+[Pause 2s]
+A pause means stop talking for that long.
+
+# Other keys
+[Hotkey] ⌃⌥⌘H hides the card, press again to show it
+[Hotkey] ⌃⌥⌘C locks the card, press again to unlock
+
+Before you record, open the *OBS preview* / and always press *Check* below.
+
+[Hotkey] ⌃⌥⌘→ ⌃⌥⌘← jump between sections (the small title above)
+
+# Moving by itself
+[Hotkey] ⌃⌥⌘Space to turn it on, then ⌃⌥⌘↓
+From here / the cues move on at reading speed.
+
+At a cue with a direction, / the card waits for you.
+
+\[Square brackets] at the start of spoken words / need a backslash in front.
+
+[Pause] 1s
+Now press *Scripts* and open your own script.
+[Hotkey] ⌃⌥⌘0 goes back to the start

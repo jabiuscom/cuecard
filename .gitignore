@@ -1,0 +1,41 @@
+# 빌드할 때 만들어지는 것
+.build/
+build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+.build-log.txt
+.test-log.txt
+*.log
+
+# 이 맥의 폴더와 장비 구성이 적힌 작업 메모
+HANDOFF.md
+
+# 영상과 소리. 개인 녹화가 섞여 올라가지 않게 뺀다
+*.mov
+*.mp4
+*.mkv
+*.wav
+*.m4a
+
+# 비밀 값과 서명에 쓰는 파일
+.env
+.env.*
+*.key
+*.pem
+*.p8
+*.p12
+*.provisionprofile
+
+# 편집기와 운영체제가 만드는 것
+.DS_Store
+.idea/
+.vscode/
+.claude/
+*.swp
+*~
+*.bak
+
+# 만든 앱
+*.dmg
+*.zip
